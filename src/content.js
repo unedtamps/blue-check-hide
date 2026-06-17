@@ -125,7 +125,6 @@
 
   function toggleTweetContent(tweet, hide) {
     const contentColumn = getContentColumn(tweet);
-
     if (contentColumn) {
       Array.from(contentColumn.children).forEach((child, i) => {
         if (i === 0) return;
@@ -137,6 +136,7 @@
     tweet.querySelectorAll(
       '[data-testid="tweetText"], [data-testid="tweetPhoto"], [data-testid="card.wrapper"]'
     ).forEach((el) => {
+      if (el.closest('[role="link"][tabindex="0"]')) return;
       el.style.display = hide ? 'none' : '';
     });
 
