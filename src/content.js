@@ -125,13 +125,21 @@
 
   function toggleTweetContent(tweet, hide) {
     const contentColumn = getContentColumn(tweet);
-    if (!contentColumn) return;
 
-    Array.from(contentColumn.children).forEach((child, i) => {
-      if (i === 0) return;
-      if (child.dataset.blueCheckBar) return;
-      child.style.display = hide ? 'none' : '';
+    if (contentColumn) {
+      Array.from(contentColumn.children).forEach((child, i) => {
+        if (i === 0) return;
+        if (child.dataset.blueCheckBar) return;
+        child.style.display = hide ? 'none' : '';
+      });
+    }
+
+    tweet.querySelectorAll(
+      '[data-testid="tweetText"], [data-testid="tweetPhoto"], [data-testid="card.wrapper"]'
+    ).forEach((el) => {
+      el.style.display = hide ? 'none' : '';
     });
+
     tweet.dataset.blueCheckContentHidden = hide ? 'true' : 'false';
   }
 
@@ -194,6 +202,19 @@
 
     observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
+        if (mutation.type === 'childList') {
+          const hiddenTweet = mutation.target.closest
+            ? mutation.target.closest(`${TWEET_SELECTOR}[data-blue-check-content-hidden="true"]`)
+            : null;
+          if (hiddenTweet) {
+            toggleTweetContent(hiddenTweet, true);
+            const contentColumn = getContentColumn(hiddenTweet);
+            const bar = hiddenTweet.querySelector('[data-blue-check-bar="true"]');
+            if (contentColumn && bar && bar.parentElement !== contentColumn) {
+              contentColumn.insertBefore(bar, contentColumn.children[1] || null);
+            }
+          }
+        }
         mutation.addedNodes.forEach((node) => {
           if (node.nodeType !== Node.ELEMENT_NODE) return;
           if (node.matches && node.matches(TWEET_SELECTOR)) {
@@ -250,7 +271,16 @@
       if (location.href !== lastUrl) {
         lastUrl = location.href;
         hiddenCount = 0;
-        setTimeout(() => scanContainer(document), 500);
+        [500, 1500, 3000].forEach((delay) => {
+          setTimeout(() => {
+            document.querySelectorAll(
+              `${TWEET_SELECTOR}[data-blue-check-content-hidden="true"]`
+            ).forEach((tweet) => {
+              toggleTweetContent(tweet, true);
+            });
+            scanContainer(document);
+          }, delay);
+        });
       }
     }, 500);
   }
