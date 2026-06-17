@@ -140,7 +140,9 @@
 
     const placeholder = createPlaceholderBar(tweet);
     const contentColumn = getContentColumn(tweet);
-    if (contentColumn) {
+    if (contentColumn && contentColumn.children.length > 1) {
+      contentColumn.insertBefore(placeholder, contentColumn.children[1]);
+    } else if (contentColumn) {
       contentColumn.appendChild(placeholder);
     } else {
       tweet.appendChild(placeholder);
