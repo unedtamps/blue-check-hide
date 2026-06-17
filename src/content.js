@@ -58,9 +58,9 @@
   async function getMode() {
     try {
       const result = await storage.local.get('mode');
-      return result.mode || 'hard';
+      return result.mode || 'soft';
     } catch (e) {
-      return 'hard';
+      return 'soft';
     }
   }
 
@@ -68,6 +68,23 @@
     const authorName = tweet.querySelector(USER_NAME_SELECTOR);
     if (!authorName) return false;
     return authorName.querySelector(VERIFIED_SELECTOR) !== null;
+  }
+
+  function getContentColumn(tweet) {
+    const userNameEl = tweet.querySelector(USER_NAME_SELECTOR);
+    const avatarEl = tweet.querySelector('[data-testid="Tweet-User-Avatar"]');
+    if (!userNameEl || !avatarEl) return null;
+
+    let el = userNameEl;
+    while (el && el.parentElement) {
+      const parent = el.parentElement;
+      const hasAvatarSibling = Array.from(parent.children).some(
+        (sibling) => sibling !== el && sibling.contains(avatarEl)
+      );
+      if (hasAvatarSibling) return el;
+      el = parent;
+    }
+    return null;
   }
 
   function createPlaceholderBar(tweet) {
@@ -90,14 +107,18 @@
     button.addEventListener('click', () => {
       const isHidden = tweet.dataset.blueCheckContentHidden === 'true';
       toggleTweetContent(tweet, !isHidden);
-      button.textContent = !isHidden ? 'Hide' : 'View';
+      button.textContent = isHidden ? 'Hide' : 'View';
     });
 
     return bar;
   }
 
   function toggleTweetContent(tweet, hide) {
-    Array.from(tweet.children).forEach((child) => {
+    const contentColumn = getContentColumn(tweet);
+    if (!contentColumn) return;
+
+    Array.from(contentColumn.children).forEach((child, i) => {
+      if (i === 0) return;
       if (child.dataset.blueCheckBar) return;
       child.style.display = hide ? 'none' : '';
     });
@@ -108,7 +129,12 @@
     if (tweet.dataset.blueCheckHidden === 'true') return;
 
     const placeholder = createPlaceholderBar(tweet);
-    tweet.appendChild(placeholder);
+    const contentColumn = getContentColumn(tweet);
+    if (contentColumn) {
+      contentColumn.appendChild(placeholder);
+    } else {
+      tweet.appendChild(placeholder);
+    }
     toggleTweetContent(tweet, true);
 
     tweet.dataset.blueCheckHidden = 'true';
@@ -172,10 +198,14 @@
     const bar = tweet.querySelector('[data-blue-check-bar="true"]');
     if (!bar) return false;
 
-    tweet.removeChild(bar);
-    Array.from(tweet.children).forEach((child) => {
-      child.style.display = '';
-    });
+    if (bar.parentNode) bar.parentNode.removeChild(bar);
+
+    const contentColumn = getContentColumn(tweet);
+    if (contentColumn) {
+      Array.from(contentColumn.children).forEach((child) => {
+        child.style.display = '';
+      });
+    }
 
     delete tweet.dataset.blueCheckContentHidden;
     delete tweet.dataset.blueCheckHidden;

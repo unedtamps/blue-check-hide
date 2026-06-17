@@ -18,14 +18,14 @@
   async function loadMode() {
     try {
       const result = await storage.local.get('mode');
-      const mode = result.mode || 'hard';
-      if (mode === 'hard') {
-        hardRadio.checked = true;
-      } else {
+      const mode = result.mode || 'soft';
+      if (mode === 'soft') {
         softRadio.checked = true;
+      } else {
+        hardRadio.checked = true;
       }
     } catch (e) {
-      hardRadio.checked = true;
+      softRadio.checked = true;
     }
   }
 
