@@ -262,32 +262,6 @@
       watchUrlChanges();
     });
 
-    if (storage.onChanged) {
-      storage.onChanged.addListener((changes, area) => {
-        if (area === 'local' && changes.mode) {
-          handleModeChange(changes.mode.newValue);
-        }
-        if (area === 'local' && changes.enabled) {
-          currentEnabled = changes.enabled.newValue;
-          if (!currentEnabled) {
-            document.querySelectorAll(TWEET_SELECTOR).forEach((tweet) => {
-              restoreSoftHidden(tweet);
-              delete tweet.dataset.blueCheckProcessed;
-            });
-            hiddenCount = 0;
-          } else {
-            document.querySelectorAll(TWEET_SELECTOR).forEach((tweet) => {
-              delete tweet.dataset.blueCheckProcessed;
-              delete tweet.dataset.blueCheckHidden;
-              delete tweet.dataset.blueCheckContentHidden;
-            });
-            hiddenCount = 0;
-            scanContainer(document);
-          }
-        }
-      });
-    }
-
     chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       if (request.type === 'GET_HIDDEN_COUNT') {
         sendResponse({ count: hiddenCount, mode: currentMode, enabled: currentEnabled });

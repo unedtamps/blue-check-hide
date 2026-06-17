@@ -44,6 +44,7 @@
 
   function updatePowerButton() {
     powerBtn.classList.toggle('active', currentEnabled);
+    document.querySelector('.mode-section').classList.toggle('disabled', !currentEnabled);
   }
 
   async function sendMessageToContentScript(message) {
@@ -99,6 +100,7 @@
   }
 
   async function saveMode(mode) {
+    if (!currentEnabled) return;
     try {
       await storage.local.set({ mode });
       const ok = await sendMessageToContentScript({ type: 'SET_MODE', mode });

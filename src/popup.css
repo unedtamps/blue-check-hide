@@ -101,6 +101,11 @@ body {
   margin-bottom: 12px;
 }
 
+.mode-section.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
 .mode-label {
   margin: 0 0 10px 0;
   font-size: 14px;
