@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blue Check Hider</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup">
+    <div class="header">
+      <h1>Blue Check Hider</h1>
+    </div>
+
+    <div class="counter-section">
+      <span class="counter-label">Hidden on this page</span>
+      <span id="hidden-count" class="counter-value">0</span>
+    </div>
+
+    <div class="mode-section">
+      <p class="mode-label">Hide mode</p>
+      <label class="mode-option">
+        <input type="radio" name="mode" value="soft" id="mode-soft" />
+        <span class="mode-text">
+          <strong>Soft hide</strong>
+          <small>Collapse post with a View button</small>
+        </span>
+      </label>
+      <label class="mode-option">
+        <input type="radio" name="mode" value="hard" id="mode-hard" />
+        <span class="mode-text">
+          <strong>Hard hide</strong>
+          <small>Remove post completely</small>
+        </span>
+      </label>
+    </div>
+
+    <div class="footer">
+      <small>Refresh X after changing mode.</small>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

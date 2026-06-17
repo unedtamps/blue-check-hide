@@ -1,0 +1,19 @@
+{
+  "name": "blue-check-hide",
+  "version": "1.0.0",
+  "description": "Hide posts from blue-check verified users on X/Twitter.",
+  "scripts": {
+    "build": "node build.js",
+    "build:chrome": "node build.js chrome",
+    "build:edge": "node build.js edge",
+    "build:firefox": "node build.js firefox"
+  },
+  "keywords": [
+    "browser-extension",
+    "twitter",
+    "x",
+    "blue-check",
+    "verified"
+  ],
+  "license": "MIT"
+}
