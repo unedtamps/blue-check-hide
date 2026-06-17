@@ -15,8 +15,63 @@ body {
   padding: 16px;
 }
 
-.header h1 {
-  margin: 0 0 14px 0;
+.power-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.power-btn {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.power-btn:hover {
+  transform: scale(1.05);
+}
+
+.power-btn:active {
+  transform: scale(0.95);
+}
+
+.power-icon {
+  width: 64px;
+  height: 64px;
+  display: block;
+  pointer-events: none;
+}
+
+.power-ring,
+.power-stem {
+  fill: none;
+  stroke: rgb(113, 118, 123);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.2s ease;
+}
+
+.power-btn.active {
+  background-color: rgb(29, 155, 240);
+}
+
+.power-btn.active .power-ring,
+.power-btn.active .power-stem {
+  stroke: rgb(255, 255, 255);
+}
+
+.power-section h1 {
+  margin: 10px 0 0 0;
   font-size: 18px;
   font-weight: 800;
 }

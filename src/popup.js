@@ -5,7 +5,10 @@
 
   const softRadio = document.getElementById('mode-soft');
   const hardRadio = document.getElementById('mode-hard');
+  const powerBtn = document.getElementById('power-toggle');
   const countEl = document.getElementById('hidden-count');
+
+  let currentEnabled = true;
 
   async function getCurrentTab() {
     return new Promise((resolve) => {
@@ -29,23 +32,36 @@
     }
   }
 
-  async function sendModeToContentScript(mode) {
+  async function loadEnabled() {
+    try {
+      const result = await storage.local.get('enabled');
+      currentEnabled = result.enabled !== false;
+    } catch (e) {
+      currentEnabled = true;
+    }
+    updatePowerButton();
+  }
+
+  function updatePowerButton() {
+    powerBtn.classList.toggle('active', currentEnabled);
+  }
+
+  async function sendMessageToContentScript(message) {
     try {
       const tab = await getCurrentTab();
-      if (!tab || !tab.id) return false;
+      if (!tab || !tab.id) return null;
 
       return new Promise((resolve) => {
-        chrome.tabs.sendMessage(tab.id, { type: 'SET_MODE', mode }, (response) => {
+        chrome.tabs.sendMessage(tab.id, message, (response) => {
           if (chrome.runtime.lastError) {
-            console.warn('Could not reach content script:', chrome.runtime.lastError.message);
-            resolve(false);
+            resolve(null);
             return;
           }
-          resolve(response && response.ok);
+          resolve(response);
         });
       });
     } catch (e) {
-      return false;
+      return null;
     }
   }
 
@@ -71,6 +87,10 @@
               softRadio.checked = true;
             }
           }
+          if (typeof response.enabled === 'boolean') {
+            currentEnabled = response.enabled;
+            updatePowerButton();
+          }
         }
       });
     } catch (e) {
@@ -81,13 +101,21 @@
   async function saveMode(mode) {
     try {
       await storage.local.set({ mode });
-      const ok = await sendModeToContentScript(mode);
+      const ok = await sendMessageToContentScript({ type: 'SET_MODE', mode });
       if (ok) {
         updateCount();
       }
     } catch (e) {
       console.error('Failed to save mode:', e);
     }
+  }
+
+  function toggleEnabled() {
+    currentEnabled = !currentEnabled;
+    updatePowerButton();
+    storage.local.set({ enabled: currentEnabled });
+    sendMessageToContentScript({ type: 'SET_ENABLED', enabled: currentEnabled });
+    updateCount();
   }
 
   softRadio.addEventListener('change', () => {
@@ -98,8 +126,11 @@
     if (hardRadio.checked) saveMode('hard');
   });
 
+  powerBtn.addEventListener('click', toggleEnabled);
+
   document.addEventListener('DOMContentLoaded', () => {
     loadMode();
+    loadEnabled();
     updateCount();
   });
 })();

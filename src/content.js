@@ -8,6 +8,7 @@
   const storage = typeof browser !== 'undefined' ? browser.storage : chrome.storage;
 
   let currentMode = 'hard';
+  let currentEnabled = true;
   let hiddenCount = 0;
   let observer = null;
   let lastUrl = location.href;
@@ -61,6 +62,15 @@
       return result.mode || 'soft';
     } catch (e) {
       return 'soft';
+    }
+  }
+
+  async function getEnabled() {
+    try {
+      const result = await storage.local.get('enabled');
+      return result.enabled !== false;
+    } catch (e) {
+      return true;
     }
   }
 
@@ -150,6 +160,9 @@
 
   function processTweet(tweet) {
     if (tweet.dataset.blueCheckProcessed === 'true') return;
+
+    if (!currentEnabled) return;
+
     tweet.dataset.blueCheckProcessed = 'true';
 
     if (!isAuthorVerified(tweet)) return;
@@ -242,8 +255,9 @@
 
   function init() {
     injectStyles();
-    getMode().then((mode) => {
+    Promise.all([getMode(), getEnabled()]).then(([mode, enabled]) => {
       currentMode = mode;
+      currentEnabled = enabled;
       observeTimeline();
       watchUrlChanges();
     });
@@ -253,17 +267,55 @@
         if (area === 'local' && changes.mode) {
           handleModeChange(changes.mode.newValue);
         }
+        if (area === 'local' && changes.enabled) {
+          currentEnabled = changes.enabled.newValue;
+          if (!currentEnabled) {
+            document.querySelectorAll(TWEET_SELECTOR).forEach((tweet) => {
+              restoreSoftHidden(tweet);
+              delete tweet.dataset.blueCheckProcessed;
+            });
+            hiddenCount = 0;
+          } else {
+            document.querySelectorAll(TWEET_SELECTOR).forEach((tweet) => {
+              delete tweet.dataset.blueCheckProcessed;
+              delete tweet.dataset.blueCheckHidden;
+              delete tweet.dataset.blueCheckContentHidden;
+            });
+            hiddenCount = 0;
+            scanContainer(document);
+          }
+        }
       });
     }
 
     chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
       if (request.type === 'GET_HIDDEN_COUNT') {
-        sendResponse({ count: hiddenCount, mode: currentMode });
+        sendResponse({ count: hiddenCount, mode: currentMode, enabled: currentEnabled });
         return true;
       }
       if (request.type === 'SET_MODE') {
         handleModeChange(request.mode);
         sendResponse({ ok: true, mode: currentMode });
+        return true;
+      }
+      if (request.type === 'SET_ENABLED') {
+        currentEnabled = request.enabled;
+        if (!currentEnabled) {
+          document.querySelectorAll(TWEET_SELECTOR).forEach((tweet) => {
+            restoreSoftHidden(tweet);
+            delete tweet.dataset.blueCheckProcessed;
+          });
+          hiddenCount = 0;
+        } else {
+          document.querySelectorAll(TWEET_SELECTOR).forEach((tweet) => {
+            delete tweet.dataset.blueCheckProcessed;
+            delete tweet.dataset.blueCheckHidden;
+            delete tweet.dataset.blueCheckContentHidden;
+          });
+          hiddenCount = 0;
+          scanContainer(document);
+        }
+        sendResponse({ ok: true, enabled: currentEnabled });
         return true;
       }
       if (request.type === 'PING') {
