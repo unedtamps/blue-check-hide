@@ -175,12 +175,13 @@
 
     tweet.dataset.blueCheckProcessed = 'true';
 
-    if (!isAuthorVerified(tweet)) return;
-
-    if (currentMode === 'hard') {
-      hardHide(tweet);
-    } else {
-      softHide(tweet);
+    if (isAuthorVerified(tweet)) {
+      if (currentMode === 'hard') {
+        hardHide(tweet);
+      } else {
+        softHide(tweet);
+      }
+      return;
     }
   }
 
@@ -203,16 +204,19 @@
     observer = new MutationObserver((mutations) => {
       mutations.forEach((mutation) => {
         if (mutation.type === 'childList') {
-          const hiddenTweet = mutation.target.closest
-            ? mutation.target.closest(`${TWEET_SELECTOR}[data-blue-check-content-hidden="true"]`)
+          const targetTweet = mutation.target.closest
+            ? mutation.target.closest(TWEET_SELECTOR)
             : null;
-          if (hiddenTweet) {
-            toggleTweetContent(hiddenTweet, true);
-            const contentColumn = getContentColumn(hiddenTweet);
-            const bar = hiddenTweet.querySelector('[data-blue-check-bar="true"]');
-            if (contentColumn && bar && bar.parentElement !== contentColumn) {
-              contentColumn.insertBefore(bar, contentColumn.children[1] || null);
+          if (targetTweet) {
+            if (targetTweet.dataset.blueCheckContentHidden === 'true') {
+              toggleTweetContent(targetTweet, true);
+              const contentColumn = getContentColumn(targetTweet);
+              const bar = targetTweet.querySelector('[data-blue-check-bar="true"]');
+              if (contentColumn && bar && bar.parentElement !== contentColumn) {
+                contentColumn.insertBefore(bar, contentColumn.children[1] || null);
+              }
             }
+
           }
         }
         mutation.addedNodes.forEach((node) => {
@@ -255,7 +259,6 @@
 
     document.querySelectorAll(TWEET_SELECTOR).forEach((tweet) => {
       const wasSoftHidden = restoreSoftHidden(tweet);
-
       if (currentMode === 'hard' && isAuthorVerified(tweet)) {
         hardHide(tweet);
       } else if (currentMode === 'soft' && isAuthorVerified(tweet) && !wasSoftHidden) {
