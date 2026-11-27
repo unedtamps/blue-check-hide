@@ -4,11 +4,15 @@ A cross-browser extension that hides posts from blue-check verified users on X/T
 
 ## Features
 
-- **Soft hide** (default): Collapses the tweet and shows a compact bar with a **View** button.
-- **Hard hide**: Removes the tweet completely from the timeline.
+- **Soft hide** (default): Blurs the tweet body, media, and engagement bar in place (preserving the post's original height so X's virtualized timeline never jumps or twitches) while keeping the author header visible and displaying a centered **View** overlay. Clicking **View** reveals the post and replaces the overlay with a compact **Hide** button.
+- **Hard hide**: Filters blue-check posts out of X's timeline API responses before they render so non-verified posts stack continuously with no blank gaps or scroll twitching.
 - **Live counter** in the popup shows how many tweets were hidden on the current page.
 - Only hides tweets where the **tweet author** is blue-check verified. Quote-tweets from non-verified users are left alone.
-- Works dynamically as you scroll and navigate the X single-page app.
+- Works dynamically as you scroll, open individual posts, and navigate the X single-page app.
+
+### Soft hide preview
+
+![Soft hide preview](docs/soft-hide.jpg)
 
 ## Supported browsers
 
@@ -20,11 +24,14 @@ A cross-browser extension that hides posts from blue-check verified users on X/T
 
 ```
 blue-check-hide/
+├── docs/
+│   └── soft-hide.jpg         # Soft hide screenshot
 ├── manifests/
 │   ├── manifest-v2.json      # Firefox
 │   └── manifest-v3.json      # Chrome / Edge
 ├── src/
-│   ├── content.js            # Detection and hide logic
+│   ├── content.js            # DOM detection and soft/focal hide logic
+│   ├── interceptor.js        # MAIN-world timeline API filter for hard hide
 │   ├── popup.html            # Extension popup UI
 │   ├── popup.js              # Popup logic
 │   └── popup.css             # Popup styles
