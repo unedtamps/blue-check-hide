@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Blue Check Hider",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Hide posts from blue-check verified users on X/Twitter.",
   "browser_specific_settings": {
     "gecko": {

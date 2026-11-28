@@ -1,6 +1,6 @@
 {
   "name": "blue-check-hide",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Hide posts from blue-check verified users on X/Twitter.",
   "scripts": {
     "build": "node build.js",
